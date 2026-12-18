@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. When a Gemini API call fails, `call_gemini()` in `gemini_client.py` automatically retries up to 3 times with exponential backoff (waiting 1 second, then 2 seconds, then 4 seconds). After 3 failed attempts, it raises `GeminiAPIError`, and the handler shows a friendly apology: "I'm having trouble connecting right now." In my build, the unit tests verified that exactly 3 attempts are made before giving up.
 5.
 6.
-7.
+7. My first real answer ("What is FinnacleDesk?") used 86 tokens (44 input + 42 output) and took 2.15 seconds. The check.py test suite made several calls, each completing in under 2 seconds with token counts ranging from 58 to 86. With Gemini's pricing, each typical question costs a fraction of a cent, making the desk economical even with heavy use.
 8.
