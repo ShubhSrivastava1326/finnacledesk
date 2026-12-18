@@ -38,8 +38,16 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2. The desk searches the handbook and shows only rules the search actually found as citations. When Gemini mentions FIN-099 (which doesn't exist), `found_rule_ids()` in `handbook_search.py` filters it out using a set intersection—only IDs in both the reply AND the passages are shown. In my tests, the meal question correctly cited FIN-001, while the FIN-099 question showed no citation for the hallucinated rule.
 3.
+<<<<<<< HEAD
 4. When a Gemini API call fails, call_gemini() in gemini_client.py automatically retries up to 3 times with exponential backoff. After 3 failed attempts, it raises GeminiAPIError, and the handler prints an apology: "I'm having trouble connecting right now."
 5.
 6. The handbook search uses vector embeddings (arrays of 768 numbers) compared by cosine similarity to find meaning, not just matching words. `found_rule_ids()` uses a set built from the passages—checking if `id in found` is O(1) constant time, so filtering 50 rule IDs takes the same time as filtering 5. The handbook search keeps the top-k (5 best matches), so we never send Gemini irrelevant rules.
 7. "What is FinnacleDesk?" used 86 tokens (44 input + 42 output) and took 2.15 seconds. The check.py test suite made several calls, each completing in under 2 seconds with token counts ranging from 58 to 86. With Gemini's pricing, each typical question costs a fraction of a cent, making the desk economical even with heavy use.
 8.
+=======
+4. When a Gemini API call fails, `call_gemini()` in `gemini_client.py` automatically retries up to 3 times with exponential backoff. After 3 failed attempts, it raises `GeminiAPIError`, and the handler shows an apology message. In my build, the unit tests verified that exactly 3 attempts are made before giving up.
+5.
+6.
+7. "What is FinnacleDesk?" used 86 tokens (44 input + 42 output) and took 2.15 seconds. The check.py test suite made several calls, each completing in under 2 seconds with token counts ranging from 58 to 86. With Gemini's pricing, each typical question costs a fraction of a cent, making the desk economical even with heavy use.
+8.
+>>>>>>> 597deb08917a2c7e28ba9e59cb8734a1eb635455
