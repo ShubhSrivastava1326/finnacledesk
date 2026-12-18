@@ -49,4 +49,53 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Record start time to measure total duration including retries
+    start_time = time.time()
+    
+    # Define the inner function that will be retried
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_api_call():
+        """Make the actual API call with retry logic."""
+        # Create Gemini client with API key from environment
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Call Gemini API with the specified parameters
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        
+        return response
+    
+    # Execute the API call with retries
+    try:
+        response = _make_api_call()
+    except Exception as e:
+        # After 3 failed attempts, raise our custom error
+        raise GeminiAPIError("Gemini API call failed after 3 attempts") from e
+    
+    # Extract reply text (empty string if none)
+    reply_text = response.text if response.text else ""
+    
+    # Extract and validate token counts
+    usage = response.usage_metadata
+    if not usage:
+        raise GeminiAPIError("Response missing usage_metadata")
+    
+    # Map Gemini's token count fields to our format
+    usage_metadata = {
+        "input_tokens": usage.prompt_token_count,
+        "output_tokens": usage.candidates_token_count,
+        "total_tokens": usage.total_token_count
+    }
+    
+    # Calculate total duration including any retries
+    duration = time.time() - start_time
+    
+    # Return structured result
+    return {
+        "reply": reply_text,
+        "usage_metadata": usage_metadata,
+        "duration": duration
+    }
