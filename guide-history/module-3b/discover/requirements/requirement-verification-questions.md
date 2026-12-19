@@ -12,7 +12,7 @@ How strict should the staff ID pattern be when matching in the guard?
 **Recommended:** A
 **Why:** The student guide explicitly says "The letter E, in capitals or not, followed by three or four digits, as a whole word." This matches our actual employee IDs (E012, E017) without false positives on text like "section E1" or "example123".
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -28,7 +28,7 @@ What should the refusal title and reason say?
 **Recommended:** A
 **Why:** The student guide specifies exact wording: title "Only your own claims" and reason "You can only see your own expense claims. Other employees' claims are private." This is friendly but firm, and doesn't repeat the other person's ID (which could be information leakage).
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -44,7 +44,7 @@ Where in the agent should the 4-call limit be enforced?
 **Recommended:** A
 **Why:** The student guide warns: "The model step counts the AI calls in the state. The edge runs right after the model step and only reads that count." If we check after the tool step, the 4th AI call runs its tool, then we throw away the result. Also, LangGraph ignores state changes in edges, so counting there loses the value.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -60,7 +60,7 @@ What should the agent's state TypedDict include?
 **Recommended:** A
 **Why:** The return dict needs reply, steps, ai_calls, tokens, and tool_results. Everything must be built up step by step in the state so nothing is lost or comes back empty. The conversation list holds the Content objects that Gemini needs to see on each call.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -76,7 +76,7 @@ What should happen if a tool call fails?
 **Recommended:** A
 **Why:** The student guide says "Tell the model. The given tool_reply() and tool_step() already handle a failed tool." Tools can fail (network issues, etc.), and the model should know so it can explain to the user or try a different approach.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
@@ -92,7 +92,7 @@ When should the edge go back to the model step vs. ending?
 **Recommended:** A
 **Why:** The student guide specifies: "The model step counts the AI calls. The edge runs right after the model step and only reads that count: go to the tool step if the model asked for tools and fewer than 4 calls have been made, otherwise end. After the tool step, always go back to the model." This prevents running a tool at call #4 then discarding its result.
 
-[Answer]: 
+[Answer]: A
 
 ---
 
