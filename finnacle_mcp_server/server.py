@@ -52,3 +52,41 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+class GetMyExpenseClaimsInput(BaseModel):
+    """The checked input of get_my_expense_claims. No fields: the tool takes no input."""
+    pass
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+
+    Takes no input. Returns a JSON list of the asker's expense claims, newest first (by submission date).
+    Each claim has: claim_id, employee_id, expense_date (YYYY-MM-DD), vendor, category, 
+    amount (in rupees), status, decided_by, submitted_on (YYYY-MM-DD).
+    """
+    import csv
+    from pathlib import Path
+    
+    # Get who is asking from request metadata
+    asker = asker_id_from(ctx)
+    if not asker:
+        raise RuntimeError("Missing asker_id in request metadata")
+    
+    logger.info("get_my_expense_claims called by %s", asker)
+    
+    # Read all claims from CSV
+    csv_path = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        all_claims = list(reader)
+    
+    # Filter to only the asker's claims
+    claims = [row for row in all_claims if row["employee_id"] == asker]
+    
+    # Sort by submission date, newest first
+    claims.sort(key=lambda c: c["submitted_on"], reverse=True)
+    
+    return json.dumps(claims, ensure_ascii=False)
