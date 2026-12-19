@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2. The desk searches the handbook and shows only rules the search actually found as citations. When Gemini mentions FIN-099 (which doesn't exist), `found_rule_ids()` in `handbook_search.py` filters it out using a set intersection—only IDs in both the reply AND the passages are shown. In my tests, the meal question correctly cited FIN-001, while the FIN-099 question showed no citation for the hallucinated rule.
-3.
+3. The `get_my_expense_claims` tool has zero input parameters so the AI cannot specify an employee ID. It reads who is asking from system metadata only, which is why E017 saw only their claim (EXP-0033) in my tests.
 4. When a Gemini API call fails, call_gemini() in gemini_client.py automatically retries up to 3 times with exponential backoff. After 3 failed attempts, it raises GeminiAPIError, and the handler prints an apology: "I'm having trouble connecting right now."
 5.
 6. The handbook search uses vector embeddings (arrays of 768 numbers) compared by cosine similarity to find meaning, not just matching words. `found_rule_ids()` uses a set built from the passages—checking if `id in found` is O(1) constant time and the handbook search keeps the top-k (5 best matches), so we never send Gemini irrelevant rules.
