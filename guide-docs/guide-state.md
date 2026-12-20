@@ -1,6 +1,6 @@
 # Module 5: Guide State
 
-**Current stage:** Finish
+**Current stage:** Complete
 
 ## Stages completed
 - [x] Start
@@ -8,4 +8,4 @@
 - [x] Execution plan
 - [x] Code generation plan
 - [x] Code and test run
-- [ ] Finish
+- [x] Finish
