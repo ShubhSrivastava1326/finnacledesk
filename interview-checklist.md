@@ -37,62 +37,62 @@ For each question, write two or three sentences in your own words, with one real
 
 ### Module 1
 
-**Question 1 (Architecture):** The desk has four layers: a FastAPI chat route in `main.py`, a handler in `handler.py` that guards and traces each message, an agent in `agent.py` using LangGraph to loop between AI calls and tool calls, and two MCP tools (`search_handbook` and `get_my_expense_claims`). When E017 asked "What is the status of my last claim?" the steps showed `["ai", "tool", "ai"]`.
+**Question 1 (Architecture):** FastAPI receives messages, the handler applies guards and tracing, and the LangGraph agent manages AI and MCP tool calls. The steps `["ai", "tool", "ai"]` show the AI called a tool and then generated the final answer.
 
-**Question 4 (API failures):** When a Gemini API call fails, call_gemini() in gemini_client.py automatically retries up to 3 times with exponential backoff. After 3 failed attempts, it raises GeminiAPIError, and the handler prints an apology: "I'm having trouble connecting right now."
+**Question 4 (API failures):** Gemini retries failed API calls up to 3 times using exponential backoff. If all attempts fail, it raises `GeminiAPIError`, and the handler displays an apology.
 
-**Question 5 (Data to model):** 
+**Question 5 (Data to model):**
 
-**Question 7 (Cost and latency):** "What is FinnacleDesk?" used 86 tokens (44 input + 42 output) and took 2.15 seconds. The check.py test suite made several calls, each completing in under 2 seconds with token counts ranging from 58 to 86. With Gemini's pricing, each typical question costs a fraction of a cent, making the desk economical even with heavy use.
+**Question 7 (Cost and latency):** Typical questions use around 58–86 tokens and take under 2.15 seconds. Gemini costs a fraction of a cent per question, making the system economical.
 
 ### Module 2
 
-**Question 2 (Answer correctness):** The desk searches the handbook and shows only rules the search actually found as citations. When Gemini mentions FIN-099 (which doesn't exist), `found_rule_ids()` in `handbook_search.py` filters it out using a set intersection—only IDs in both the reply AND the passages are shown. In my tests, the meal question correctly cited FIN-001, while the FIN-099 question showed no citation for the hallucinated rule.
+**Question 2 (Answer correctness):** Handbook citations are verified against actual search results using set intersection. This prevents hallucinated rules like FIN-099 from appearing as valid citations.
 
-**Question 6 (Data structures):** The handbook search uses vector embeddings (arrays of 768 numbers) compared by cosine similarity to find meaning, not just matching words. `found_rule_ids()` uses a set built from the passages—checking if `id in found` is O(1) constant time and the handbook search keeps the top-k (5 best matches), so we never send Gemini irrelevant rules.
+**Question 6 (Data structures):** The system uses 768-dimensional vector embeddings and cosine similarity to find relevant handbook rules. It retrieves only the top 5 results, while set lookups take O(1) time.
 
-**Question 7 (Cost and latency):** 
+**Question 7 (Cost and latency):**
 
 ### Module 3a
 
-**Question 1 (Architecture):** 
+**Question 1 (Architecture):**
 
-**Question 3 (Guardrails):** The guard in `guard.py` uses regex `\b[Ee]\d{3,4}\b` to detect staff IDs and refuses before any AI call—when E017 asked "Show me E012's claims" (or "e012" in lowercase), the response showed only `"kind": "refusal"` with no AI or tool steps, so nothing about E012 ever reached the model. The `get_my_expense_claims` tool has no employee_id parameter—it reads who is asking from `_meta`, which is why E017 saw only EXP-0033.
+**Question 3 (Guardrails):** Regex detects staff IDs and blocks requests involving other employees before any AI call. The claims tool uses `_meta` to identify the logged-in employee, preventing access to others' claims.
 
-**Question 5 (Data to model):** 
+**Question 5 (Data to model):**
 
 ### Module 3b
 
-**Question 1 (Architecture):** 
+**Question 1 (Architecture):**
 
-**Question 3 (Guardrails):** The agent enforces a 4-call limit: `routing_edge()` checks `ai_call_count >= MAX_AI_CALLS` and returns `END` to stop a confused model from looping and spending money.
+**Question 3 (Guardrails):** The agent has a maximum limit of 4 AI calls. Once reached, `routing_edge()` sends the workflow to END, preventing infinite loops and unnecessary costs.
 
-**Question 6 (Data structures):** 
+**Question 6 (Data structures):**
 
-**Question 7 (Cost and latency):** 
+**Question 7 (Cost and latency):**
 
 ### Module 4
 
-**Question 3 (Guardrails):** In Module 4, `decide_claim()` makes the approval decision in pure Python with no AI, returning one of four outcomes: "approved" (AUTO-001), "refused" (FIN-008 or FIN-003), or "manager_review" for anything unclear.
+**Question 3 (Guardrails):** Claim decisions are made using pure Python logic without AI. Claims are automatically approved, refused based on policy, or sent for manager review when unclear.
 
-**Question 6 (Data structures):** In Module 4, the duplicate check uses a set of (vendor, date) pairs for O(1) lookups—"Cafe  Aroma " matched "CAFE AROMA" in the test, and checking stays constant time whether there are 1 or 1,000 earlier claims.
+**Question 6 (Data structures):** Duplicate detection uses a set of normalized vendor and date pairs. This provides O(1) lookups and catches duplicates despite differences in capitalization or spacing.
 
-**Question 7 (Cost and latency):** 
+**Question 7 (Cost and latency):**
 
 ### Module 5
 
-**Question 3 (Guardrails):** In Module 5, approval links use HMAC-SHA256 signatures—changing one character in EXP-0035.approve.1795755245.<signature> makes check_token() return "invalid" because hmac.compare_digest() detects the mismatch in constant time, preventing forgery and timing attacks. record_decision() uses one guarded UPDATE with WHERE claim_id = ? AND status = 'manager_review'—when two approve clicks arrive simultaneously, only one finds status='manager_review' true and returns rowcount == 1, while the second gets rowcount == 0 because the status already changed to "approved".
+**Question 3 (Guardrails):** Approval links use HMAC-SHA256 signatures to prevent tampering and forgery. Database updates use conditional SQL to ensure only one simultaneous approval request succeeds.
 
-**Question 6 (Data structures):** 
+**Question 6 (Data structures):**
 
 ### Module 6
 
-**Question 1 (Architecture):** 
+**Question 1 (Architecture):**
 
-**Question 2 (Answer correctness):** 
+**Question 2 (Answer correctness):** Added 14 automated evaluation cases running on every GitHub push. The tests showed 0% hallucination across 5 answer cases and confirmed hidden receipt instructions cannot bypass approval checks.
 
-**Question 7 (Cost and latency):** 
+**Question 7 (Cost and latency):** The full evaluation used 16 AI calls and cost approximately $0.009. Median latency was 3.73 seconds, showing the system is inexpensive and efficient.
 
 ### All Modules
 
-**Question 8 (What you built and how):**
+**Question 8 (What you built and how):** Built FinnacleDesk, an AI-powered employee expense assistant using FastAPI, LangGraph, Gemini, and MCP tools. Added handbook search, secure employee-specific claim access, automated policy decisions, manager approvals, receipt processing, security guardrails, and automated evaluations.
